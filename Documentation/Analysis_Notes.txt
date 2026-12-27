@@ -1,0 +1,243 @@
+# Olist Brazilian E-Commerce Data Analysis
+
+## 1. Customers Analysis
+- Total Customer Records: 99,441
+- Unique Customer IDs: 99,441
+- Unique Customer Identities: 96,096
+- Missing Values: 0
+- Duplicate Rows: 0
+- Total States: 27
+- Highest Customer Records: SP (41,746)
+
+## 2. Orders Analysis
+- Total Orders: 99,441
+- Unique Order IDs: 99,441
+- Duplicate Order IDs: 0
+- Delivered Orders: 96,478
+- Delivered Orders with Missing Actual Delivery Date: 8
+
+## 3. Repeat Customer Analysis
+- Total Unique Customers: 96,096
+- Repeat Customers: 2,997
+- Repeat Customer Rate: 3.12%
+
+### Business Insight
+Approximately 3.12% of unique customers placed more than one order in the dataset.
+
+ORDER ITEMS DATASET
+
+Total Records: 112650
+Total Unique Orders: 98666
+Missing Values: 0
+Duplicate Rows: 0
+
+Maximum Items in One Order: 21
+Single Item Orders: 88863 (90.06%)
+
+Average Product Price: R$120.65
+Median Product Price: R$74.99
+
+Average Freight Value: R$19.99
+Median Freight Value: R$16.26
+
+Price-Freight Correlation: 0.414
+Insight: Moderate positive relationship between product price and freight value.
+
+RELATIONSHIP CHECK
+
+Order Items -> Orders
+Matching Column: order_id
+Unmatched Order Items: 0
+
+Insight: All Order Items order IDs exist in the Orders table.
+
+ORDER PAYMENTS DATASET
+
+Total Records: 103886
+Total Columns: 5
+Missing Values: 0
+Duplicate Rows: 0
+
+PAYMENT METHOD DISTRIBUTION
+
+Credit Card: 76795 (73.92%)
+Boleto: 19784 (19.04%)
+Voucher: 5775 (5.56%)
+Debit Card: 1529 (1.47%)
+Not Defined: 3
+
+Insight: Credit Card is the most frequently used payment method.
+
+PAYMENT INSTALLMENTS ANALYSIS
+
+1 Installment: 50.58%
+2 Installments: 11.95%
+3 Installments: 10.07%
+4 Installments: 6.83%
+5 Installments: 5.04%
+10 Installments: 5.13%
+
+Insight: Single-installment payments are the most common.
+Unusual: 2 records have 0 installments.
+
+ZERO PAYMENT INVESTIGATION
+
+Zero Payment Records: 9
+Unique Affected Orders: 8
+
+Delivered Orders: 4
+Canceled Orders: 3
+Shipped Orders: 1
+
+Canceled Orders with Zero Total Payment: 3
+Delivered Orders with Positive Total Payment: 4
+
+Total Payment Records in Affected Orders: 46
+
+Important Insight:
+Zero-value payment records do not necessarily mean
+that the entire order was unpaid. Several delivered
+orders had other positive payment records.
+
+ORDER PAYMENTS DATASET
+
+Total Records: 103886
+Total Columns: 5
+Missing Values: 0
+Duplicate Rows: 0
+Unique Payment Methods: 5
+Zero Payment Records: 9
+Unique Affected Orders: 8
+Payment -> Orders Unmatched Records: 0
+
+Key Insight:
+All payment order IDs exist in the Orders dataset.
+Zero-value payment records do not necessarily mean
+the entire order had zero payment.
+
+ORDER REVIEWS DATASET
+
+Total Review Records: 99224
+Missing Review IDs: 0
+Missing Order IDs: 0
+Missing Review Scores: 0
+Duplicate Full Rows: 0
+Repeated Review ID Records: 1603
+Repeated IDs with Different Review Details: 0
+
+REVIEW SCORE DISTRIBUTION
+
+1 Star: 11424 (11.51%)
+2 Star: 3151 (3.18%)
+3 Star: 8179 (8.24%)
+4 Star: 19142 (19.29%)
+5 Star: 57328 (57.78%)
+
+Positive Ratings (4-5): 77.07%
+Negative Ratings (1-2): 14.69%
+
+Review -> Orders Unmatched Records: 0
+
+Key Insight:
+All review order IDs exist in the Orders dataset.
+Repeated Review IDs have identical review details
+within their respective groups.
+
+PRODUCTS DATASET
+
+Total Products: 32951
+Unique Product Categories: 73
+Duplicate Product IDs: 0
+Missing Product IDs: 0
+Order Items -> Products Unmatched Records: 0
+
+Key Insight:
+All product IDs referenced in Order Items
+exist in the Products dataset.
+
+SELLERS DATASET
+
+Total Sellers: 3095
+Unique States: 23
+Unique Cities: 611
+Missing Values: 0
+Duplicate Rows: 0
+Duplicate Seller IDs: 0
+Order Items -> Sellers Unmatched Records: 0
+
+Key Insight:
+All seller IDs referenced in Order Items
+exist in the Sellers dataset.
+
+GEOLOCATION DATASET
+
+Total Records: 1000163
+Unique ZIP Prefixes: 19015
+Missing Values: 0
+Exact Duplicate Rows: 261831
+Records Marked by duplicated(keep=False): 390005
+
+Records Outside Approximate Brazil Bounds: 29
+
+Key Insights:
+1. Multiple geographical coordinates can exist
+   for the same ZIP code prefix.
+
+2. Exact duplicate geographical records are present.
+
+3. 29 records have coordinates outside
+   approximate Brazil geographical boundaries.
+
+4. Geographical inconsistencies require further
+   validation before cleaning.
+
+ ## GEOLOCATION DATASET
+
+- Total Records: 1,000,163
+- Total Columns: 5
+- Unique ZIP Prefixes: 19,015
+- Missing Values: 0
+- Exact Duplicate Rows (later occurrences): 261,831
+- Records Belonging to Repeated Exact-Row Groups: 390,005
+- Records Outside Approximate Brazil Coordinate Bounds: 29
+
+### Relationship Validation
+
+- Customers → Geolocation Unmatched Records: 278
+- Unique Unmatched Customer ZIP Prefixes: 157
+- DF Customer Records Among Unmatched: 171 (61.51%)
+- Sellers → Geolocation Unmatched Records: 7
+
+### Key Insights
+
+1. ZIP prefixes are not unique in the Geolocation dataset.
+2. A ZIP prefix may have multiple geographical coordinates.
+3. Customer and Seller ZIP prefixes are not all represented in Geolocation.
+4. Brasília (DF) accounts for 61.51% of unmatched customer records.
+5. Missing geolocation matches do not automatically mean invalid customer or seller records.
+6. Some coordinates fall outside approximate Brazil geographical bounds and require further investigation during cleaning.
+
+  ## PRODUCT CATEGORY TRANSLATION DATASET
+
+- Total Records: 71
+- Total Columns: 2
+- Missing Values: 0
+- Duplicate Portuguese Categories: 0
+- Duplicate English Categories: 0
+- Duplicate Full Rows: 0
+
+### Relationship Validation
+
+- Products → Translation Unmatched Records: 13
+- Unique Unmatched Categories: 2
+
+| Category | Product Records |
+|---|---:|
+| portateis_cozinha_e_preparadores_de_alimentos | 10 |
+| pc_gamer | 3 |
+
+### Key Insight
+
+All 71 Portuguese category names and English translations are unique.
+
+Two product categories do not have corresponding English translations in the translation dataset, affecting 13 product records.
