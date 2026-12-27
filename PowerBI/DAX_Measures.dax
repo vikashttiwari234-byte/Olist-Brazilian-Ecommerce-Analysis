@@ -1,0 +1,125 @@
+// Olist Power BI – Core DAX Measures
+// Create these calculated columns first in the Orders table:
+// OrderPurchaseDate = DATE ( YEAR ( Orders[order_purchase_timestamp] ), MONTH ( Orders[order_purchase_timestamp] ), DAY ( Orders[order_purchase_timestamp] ) )
+// OrderDeliveryDate = IF ( ISBLANK ( Orders[order_delivered_customer_date] ), BLANK (), DATE ( YEAR ( Orders[order_delivered_customer_date] ), MONTH ( Orders[order_delivered_customer_date] ), DAY ( Orders[order_delivered_customer_date] ) ) )
+//
+// Then create the measures below. Table names must match the model table names.
+
+Total Orders =
+DISTINCTCOUNT ( Orders[order_id] )
+
+Delivered Orders =
+CALCULATE (
+    [Total Orders],
+    Orders[order_status] = "delivered"
+)
+
+Delivered Order Rate =
+DIVIDE ( [Delivered Orders], [Total Orders] )
+
+Canceled Orders =
+CALCULATE (
+    [Total Orders],
+    Orders[order_status] = "canceled"
+)
+
+Cancellation Rate =
+DIVIDE ( [Canceled Orders], [Total Orders] )
+
+Total Payment Value =
+SUM ( OrderPayments[payment_value] )
+
+Orders with Payment =
+DISTINCTCOUNT ( OrderPayments[order_id] )
+
+Average Payment per Paid Order =
+DIVIDE ( [Total Payment Value], [Orders with Payment] )
+
+Total Item Sales =
+SUM ( OrderItems[price] )
+
+Total Freight Value =
+SUM ( OrderItems[freight_value] )
+
+Average Item Sales per Order =
+DIVIDE ( [Total Item Sales], DISTINCTCOUNT ( OrderItems[order_id] ) )
+
+Average Review Score =
+AVERAGE ( OrderReviews[review_score] )
+
+Review Records =
+COUNTROWS ( OrderReviews )
+
+Late Delivered Orders =
+CALCULATE (
+    [Delivered Orders],
+    FILTER (
+        Orders,
+        NOT ISBLANK ( Orders[order_delivered_customer_date] )
+            && NOT ISBLANK ( Orders[order_estimated_delivery_date] )
+            && Orders[order_delivered_customer_date]
+                > Orders[order_estimated_delivery_date]
+    )
+)
+
+On-Time Delivered Orders =
+CALCULATE (
+    [Delivered Orders],
+    FILTER (
+        Orders,
+        NOT ISBLANK ( Orders[order_delivered_customer_date] )
+            && NOT ISBLANK ( Orders[order_estimated_delivery_date] )
+            && Orders[order_delivered_customer_date]
+                <= Orders[order_estimated_delivery_date]
+    )
+)
+
+Late Delivery Rate =
+DIVIDE (
+    [Late Delivered Orders],
+    [Late Delivered Orders] + [On-Time Delivered Orders]
+)
+
+Average Delivery Days =
+AVERAGEX (
+    FILTER (
+        Orders,
+        Orders[order_status] = "delivered"
+            && NOT ISBLANK ( Orders[order_purchase_timestamp] )
+            && NOT ISBLANK ( Orders[order_delivered_customer_date] )
+    ),
+    DIVIDE (
+        DATEDIFF (
+            Orders[order_purchase_timestamp],
+            Orders[order_delivered_customer_date],
+            SECOND
+        ),
+        86400
+    )
+)
+
+Unique Customers =
+DISTINCTCOUNT ( Customers[customer_unique_id] )
+
+Repeat Customers =
+COUNTROWS (
+    FILTER (
+        VALUES ( Customers[customer_unique_id] ),
+        CALCULATE ( DISTINCTCOUNT ( Orders[order_id] ) ) > 1
+    )
+)
+
+Repeat Customer Rate =
+DIVIDE ( [Repeat Customers], [Unique Customers] )
+
+Total Sellers =
+DISTINCTCOUNT ( Sellers[seller_id] )
+
+Seller Sales Rank =
+RANKX (
+    ALL ( Sellers[seller_id] ),
+    [Total Item Sales],
+    ,
+    DESC,
+    DENSE
+)
